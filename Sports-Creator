@@ -1,0 +1,767 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sports Creator</title>
+<style>
+:root {
+  --bg:#0b1220;
+  --panel:#151f32;
+  --panel2:#1d2a40;
+  --blue:#3678f5;
+  --text:#f5f7ff;
+  --muted:#9baac1;
+  --green:#21c77a;
+  --red:#ed5360;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{
+ background:#111c30;border-bottom:1px solid #293750;
+ padding:17px 22px;display:flex;justify-content:space-between;
+ align-items:center;gap:12px;flex-wrap:wrap;
+}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}
+.logo span{color:#5793ff}
+.container{max-width:1150px;margin:auto;padding:22px}
+.notice{
+ background:linear-gradient(110deg,#783c0b,#b76b16);
+ border:1px solid #eaa43e;border-radius:12px;
+ padding:20px;margin-bottom:22px;
+}
+.notice small{color:#ffe2a9;font-weight:bold}
+.notice h2{margin:9px 0;font-size:24px}
+.notice p{margin:0;color:#ffebcc}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+nav button{
+ background:var(--panel);border:1px solid #30415c;
+ color:white;padding:11px 15px;border-radius:9px;
+}
+nav button.active,nav button:hover{background:var(--blue)}
+.panel{
+ background:var(--panel);border:1px solid #2a3a54;
+ border-radius:13px;padding:19px;margin-bottom:17px;
+}
+h2,h3{margin-top:0}
+.muted{color:var(--muted)}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:14px;
+}
+.stat{
+ background:var(--panel2);padding:18px;border-radius:11px;
+}
+.stat strong{display:block;font-size:29px;margin-top:9px}
+.card{
+ background:var(--panel2);border:1px solid #30415c;
+ padding:16px;border-radius:11px;margin:10px 0;
+}
+.card h3{margin-bottom:8px}
+input,select,textarea{
+ width:100%;padding:12px;margin:7px 0 13px;
+ border:1px solid #3a4d69;border-radius:8px;
+ background:#0e192b;color:white;
+}
+textarea{min-height:80px;resize:vertical}
+label{font-size:13px;color:#c4d0e1;font-weight:bold}
+.btn{
+ background:var(--blue);border:0;color:white;
+ padding:11px 15px;border-radius:8px;font-weight:bold;
+ margin:3px 3px 3px 0;
+}
+.btn:hover{filter:brightness(1.15)}
+.btn.green{background:#168c5a}
+.btn.red{background:#bd3847}
+.btn.gray{background:#34445d}
+.btn.small{padding:7px 10px;font-size:12px}
+.badge{
+ display:inline-block;background:#273e60;color:#a9cbff;
+ border-radius:20px;padding:5px 9px;font-size:11px;
+}
+.live{background:#164d38;color:#7ff0b6}
+.hidden{display:none!important}
+.score{
+ display:flex;justify-content:center;align-items:center;
+ gap:25px;font-size:28px;font-weight:bold;padding:15px;
+}
+.score button{font-size:17px}
+.team{text-align:center;flex:1}
+footer{text-align:center;color:var(--muted);padding:25px}
+.auth{
+ max-width:420px;margin:65px auto;padding:25px;
+ background:var(--panel);border:1px solid #30415c;
+ border-radius:15px;
+}
+hr{border:0;border-top:1px solid #30415c;margin:17px 0}
+#toast{
+ position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+ background:#263954;padding:13px 20px;border-radius:9px;
+ display:none;z-index:20;
+}
+@media(max-width:550px){
+ .container{padding:13px}
+ header{padding:14px}
+ .notice h2{font-size:20px}
+ .score{gap:8px;font-size:21px}
+}
+</style>
+</head>
+<body>
+
+<div id="authScreen" class="auth">
+ <div class="logo">SPORTS <span>CREATOR</span></div>
+ <p class="muted">Create your account or sign in.</p>
+ <label>Username</label>
+ <input id="username" placeholder="Enter username" maxlength="24">
+ <label>Password</label>
+ <input id="password" type="password" placeholder="Enter password">
+ <button class="btn" style="width:100%" onclick="login()">Login</button>
+ <button class="btn gray" style="width:100%" onclick="signup()">Create Account</button>
+ <p class="muted" style="font-size:12px">
+ This is a local demo. Accounts are saved only in this browser.
+ </p>
+</div>
+
+<div id="app" class="hidden">
+<header>
+ <div class="logo">SPORTS <span>CREATOR</span></div>
+ <div>
+  <span id="userDisplay"></span>
+  <span id="roleDisplay" class="badge"></span>
+  <button class="btn gray small" onclick="logout()">Logout</button>
+ </div>
+</header>
+
+<main class="container">
+
+<div class="notice">
+ <small>⚠ IMPORTANT ANNOUNCEMENT • LIMITED TIME</small>
+ <h2>THIS WILL ONLY BE OPEN FOR A LITTLE BIT!</h2>
+ <p>Sports Creator is temporarily available. Enjoy creating sports, hosting live games, and competing in tournaments while it lasts!</p>
+</div>
+
+<nav id="navigation">
+ <button class="active" onclick="showPage('home',this)">Home</button>
+ <button onclick="showPage('sports',this)">My Sports</button>
+ <button onclick="showPage('games',this)">Live Games</button>
+ <button onclick="showPage('tournaments',this)">Tournaments</button>
+ <button onclick="showPage('polls',this)">Polls</button>
+ <button onclick="showPage('announcements',this)">Announcements</button>
+ <button onclick="showPage('countdowns',this)">Countdowns</button>
+ <button id="ownerTab" class="hidden" onclick="showPage('owner',this)">Owner Panel</button>
+</nav>
+
+<section id="home" class="page">
+ <div class="panel">
+  <h2>Welcome to Sports Creator!</h2>
+  <p class="muted">Create your own sports, compete in games, and host tournaments.</p>
+  <div class="grid">
+   <div class="stat">🏅 My Sports<strong id="sportCount">0</strong></div>
+   <div class="stat">📺 Games<strong id="gameCount">0</strong></div>
+   <div class="stat">🏆 Tournaments<strong id="tournamentCount">0</strong></div>
+   <div class="stat">📊 Polls<strong id="pollCount">0</strong></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>📢 Latest Announcements</h2>
+  <div id="homeAnnouncements"></div>
+ </div>
+ <div class="panel">
+  <h2>🔴 Games in Progress</h2>
+  <div id="homeGames"></div>
+ </div>
+</section>
+
+<section id="sports" class="page hidden">
+ <div class="panel">
+  <h2>🏅 Create Your Own Sport</h2>
+  <label>Sport Name</label>
+  <input id="sportName" placeholder="Example: Mega Basketball">
+  <label>Description</label>
+  <textarea id="sportDescription" placeholder="Describe how your sport works"></textarea>
+  <label>Points per score</label>
+  <input id="sportPoints" type="number" min="1" value="1">
+  <button class="btn" onclick="createSport()">Create Sport</button>
+ </div>
+ <div class="panel">
+  <h2>My Sports</h2>
+  <div id="sportsList"></div>
+ </div>
+</section>
+
+<section id="games" class="page hidden">
+ <div class="panel">
+  <h2>🔴 Host a Live Game</h2>
+  <label>Game Name</label>
+  <input id="gameName" placeholder="Championship Match">
+  <label>Sport</label>
+  <select id="gameSport"></select>
+  <label>Team 1</label>
+  <input id="team1" placeholder="Team Blue">
+  <label>Team 2</label>
+  <input id="team2" placeholder="Team Red">
+  <button class="btn" onclick="createGame()">Start Live Game</button>
+ </div>
+ <div class="panel">
+  <h2>Live Games and Results</h2>
+  <div id="gamesList"></div>
+ </div>
+</section>
+
+<section id="tournaments" class="page hidden">
+ <div class="panel">
+  <h2>🏆 Create Tournament</h2>
+  <label>Tournament Name</label>
+  <input id="tournamentName" placeholder="Sports Creator Cup">
+  <label>Sport</label>
+  <select id="tournamentSport"></select>
+  <label>Teams (separate each team with a comma)</label>
+  <textarea id="tournamentTeams" placeholder="Team Blue, Team Red, Team Green, Team Gold"></textarea>
+  <button class="btn" onclick="createTournament()">Create Tournament</button>
+ </div>
+ <div class="panel">
+  <h2>My Tournaments</h2>
+  <div id="tournamentsList"></div>
+ </div>
+</section>
+
+<section id="polls" class="page hidden">
+ <div class="panel">
+  <h2>📊 Create a Poll</h2>
+  <label>Question</label>
+  <input id="pollQuestion" placeholder="Who will win the championship?">
+  <label>Options (separate with commas)</label>
+  <input id="pollOptions" placeholder="Team Blue, Team Red">
+  <button class="btn" onclick="createPoll()">Create Poll</button>
+ </div>
+ <div class="panel">
+  <h2>Community Polls</h2>
+  <div id="pollsList"></div>
+ </div>
+</section>
+
+<section id="announcements" class="page hidden">
+ <div class="panel">
+  <h2>📢 Announcements</h2>
+  <div id="announcementCreator" class="hidden">
+   <label>Announcement</label>
+   <textarea id="announcementText" placeholder="Write an announcement..."></textarea>
+   <button class="btn" onclick="createAnnouncement()">Post Announcement</button>
+   <hr>
+  </div>
+  <div id="announcementsList"></div>
+ </div>
+</section>
+
+<section id="countdowns" class="page hidden">
+ <div class="panel">
+  <h2>⏱ Create Countdown</h2>
+  <label>Countdown Title</label>
+  <input id="countdownTitle" placeholder="Tournament starts in...">
+  <label>Duration in seconds</label>
+  <input id="countdownSeconds" type="number" min="1" value="60">
+  <button class="btn" onclick="createCountdown()">Start Countdown</button>
+ </div>
+ <div class="panel">
+  <h2>Active Countdowns</h2>
+  <div id="countdownsList"></div>
+ </div>
+</section>
+
+<section id="owner" class="page hidden">
+ <div class="panel">
+  <h2>👑 Owner Dashboard</h2>
+  <p class="muted">Manage the Sports Creator demo.</p>
+  <div class="grid">
+   <div class="stat">Accounts<strong id="accountCount">0</strong></div>
+   <div class="stat">Sports<strong id="ownerSports">0</strong></div>
+   <div class="stat">Games<strong id="ownerGames">0</strong></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>📢 Owner Announcement</h2>
+  <label>Message</label>
+  <textarea id="ownerAnnouncement" placeholder="Write a platform announcement"></textarea>
+  <button class="btn" onclick="postOwnerAnnouncement()">Publish Announcement</button>
+ </div>
+ <div class="panel">
+  <h2>👥 Player Accounts</h2>
+  <div id="accountsList"></div>
+ </div>
+ <div class="panel">
+  <h2>Platform Controls</h2>
+  <button class="btn red" onclick="resetDemo()">Reset All Demo Data</button>
+  <p class="muted">Resetting deletes the data stored in this browser.</p>
+ </div>
+</section>
+
+</main>
+<footer>SPORTS CREATOR • Your Sport. Your Rules.</footer>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const KEY = "sportsCreatorData_v1";
+const OWNER_NAMES = ["NoobyGraham","CovNoah"];
+
+let data = loadData();
+let currentUser = null;
+let countdownTimer = null;
+
+function loadData(){
+ try{
+  return JSON.parse(localStorage.getItem(KEY)) || {
+   accounts:[],sports:[],games:[],tournaments:[],
+   polls:[],announcements:[],countdowns:[]
+  };
+ }catch(e){
+  return {
+   accounts:[],sports:[],games:[],tournaments:[],
+   polls:[],announcements:[],countdowns:[]
+  };
+ }
+}
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ renderAll();
+}
+
+function id(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function toast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;
+ el.style.display="block";
+ setTimeout(()=>el.style.display="none",2500);
+}
+
+async function hashPassword(password){
+ const bytes=new TextEncoder().encode(password);
+ const digest=await crypto.subtle.digest("SHA-256",bytes);
+ return Array.from(new Uint8Array(digest))
+  .map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+async function signup(){
+ const username=document.getElementById("username").value.trim();
+ const password=document.getElementById("password").value;
+
+ if(username.length<3 || username.length>24){
+  return toast("Username must be 3-24 characters.");
+ }
+ if(password.length<8){
+  return toast("Password must have at least 8 characters.");
+ }
+ if(data.accounts.some(a=>a.username.toLowerCase()===username.toLowerCase())){
+  return toast("Username already exists.");
+ }
+
+ const isOwner=OWNER_NAMES.includes(username);
+ if(isOwner && data.accounts.some(a=>a.role==="owner" && a.username===username)){
+  return toast("That owner account is already registered.");
+ }
+
+ const account={
+  id:id(),
+  username,
+  passwordHash:await hashPassword(password),
+  role:isOwner?"owner":"player"
+ };
+
+ data.accounts.push(account);
+ save();
+ currentUser=account;
+ openApp();
+ toast(isOwner?"Owner account created!":"Account created!");
+}
+
+async function login(){
+ const username=document.getElementById("username").value.trim();
+ const password=document.getElementById("password").value;
+ const account=data.accounts.find(a=>
+  a.username.toLowerCase()===username.toLowerCase()
+ );
+ if(!account) return toast("Account not found. Create an account first.");
+
+ const hash=await hashPassword(password);
+ if(hash!==account.passwordHash) return toast("Incorrect password.");
+
+ currentUser=account;
+ openApp();
+}
+
+function openApp(){
+ document.getElementById("authScreen").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("userDisplay").textContent=currentUser.username;
+ document.getElementById("roleDisplay").textContent=
+  currentUser.role==="owner"?"OWNER":"PLAYER";
+ document.getElementById("ownerTab").classList.toggle(
+  "hidden",currentUser.role!=="owner"
+ );
+ document.getElementById("announcementCreator").classList.toggle(
+  "hidden",currentUser.role!=="owner"
+ );
+ showPage("home",document.querySelector("nav button"));
+ renderAll();
+}
+
+function logout(){
+ currentUser=null;
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("authScreen").classList.remove("hidden");
+ document.getElementById("password").value="";
+}
+
+function showPage(page,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ document.getElementById(page).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(button) button.classList.add("active");
+ renderAll();
+}
+
+function isOwner(){
+ return currentUser && currentUser.role==="owner";
+}
+
+function createSport(){
+ const name=document.getElementById("sportName").value.trim();
+ const description=document.getElementById("sportDescription").value.trim();
+ const points=Number(document.getElementById("sportPoints").value);
+ if(!name) return toast("Enter a sport name.");
+ if(!Number.isInteger(points)||points<1) return toast("Enter valid points.");
+
+ data.sports.push({
+  id:id(),name,description,points,creator:currentUser.username
+ });
+ document.getElementById("sportName").value="";
+ document.getElementById("sportDescription").value="";
+ save();
+ toast("Sport created!");
+}
+
+function updateSportSelects(){
+ const options=data.sports.map(s=>
+  `<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)}</option>`
+ ).join("");
+ ["gameSport","tournamentSport"].forEach(id=>{
+  const select=document.getElementById(id);
+  const old=select.value;
+  select.innerHTML=options || '<option value="">Create a sport first</option>';
+  if(data.sports.some(s=>s.id===old)) select.value=old;
+ });
+}
+
+function createGame(){
+ const name=document.getElementById("gameName").value.trim();
+ const sportId=document.getElementById("gameSport").value;
+ const team1=document.getElementById("team1").value.trim();
+ const team2=document.getElementById("team2").value.trim();
+ if(!name||!team1||!team2||!sportId) return toast("Complete all game fields.");
+
+ const sport=data.sports.find(s=>s.id===sportId);
+ data.games.push({
+  id:id(),name,sport:sport.name,
+  team1,team2,score1:0,score2:0,
+  status:"LIVE",creator:currentUser.username,
+  created:Date.now()
+ });
+ ["gameName","team1","team2"].forEach(x=>document.getElementById(x).value="");
+ save();
+ toast("Live game started!");
+}
+
+function scoreGame(gameId,team,amount){
+ const game=data.games.find(g=>g.id===gameId);
+ if(!game||game.status!=="LIVE") return;
+ if(game.creator!==currentUser.username && !isOwner()){
+  return toast("Only the game host or an owner can change scores.");
+ }
+ const key=team==="one"?"score1":"score2";
+ game[key]=Math.max(0,game[key]+amount);
+ save();
+}
+
+function finishGame(gameId){
+ const game=data.games.find(g=>g.id===gameId);
+ if(!game) return;
+ if(game.creator!==currentUser.username && !isOwner()){
+  return toast("Only the host or an owner can finish this game.");
+ }
+ game.status="FINISHED";
+ save();
+}
+
+function createTournament(){
+ const name=document.getElementById("tournamentName").value.trim();
+ const sportId=document.getElementById("tournamentSport").value;
+ const teams=document.getElementById("tournamentTeams").value
+  .split(",").map(t=>t.trim()).filter(Boolean);
+
+ if(!name||!sportId||teams.length<2) return toast("Add a name, sport and at least 2 teams.");
+ if(teams.length>32) return toast("Maximum 32 teams.");
+
+ const sport=data.sports.find(s=>s.id===sportId);
+ data.tournaments.push({
+  id:id(),name,sport:sport.name,teams,
+  creator:currentUser.username,
+  status:"OPEN"
+ });
+ document.getElementById("tournamentName").value="";
+ document.getElementById("tournamentTeams").value="";
+ save();
+ toast("Tournament created!");
+}
+
+function createPoll(){
+ const question=document.getElementById("pollQuestion").value.trim();
+ const options=document.getElementById("pollOptions").value
+  .split(",").map(o=>o.trim()).filter(Boolean);
+
+ if(!question||options.length<2||options.length>10){
+  return toast("Enter a question and 2-10 options.");
+ }
+ data.polls.push({
+  id:id(),question,options,
+  votes:{},voters:[],
+  creator:currentUser.username
+ });
+ document.getElementById("pollQuestion").value="";
+ document.getElementById("pollOptions").value="";
+ save();
+ toast("Poll created!");
+}
+
+function vote(pollId,index){
+ const poll=data.polls.find(p=>p.id===pollId);
+ if(!poll||poll.voters.includes(currentUser.id)){
+  return toast("You have already voted.");
+ }
+ if(index<0||index>=poll.options.length) return;
+ poll.votes[index]=(poll.votes[index]||0)+1;
+ poll.voters.push(currentUser.id);
+ save();
+ toast("Your vote was recorded!");
+}
+
+function createAnnouncement(){
+ if(!isOwner()) return;
+ const text=document.getElementById("announcementText").value.trim();
+ if(!text) return toast("Write an announcement first.");
+ data.announcements.unshift({
+  id:id(),text,creator:currentUser.username,date:Date.now()
+ });
+ document.getElementById("announcementText").value="";
+ save();
+ toast("Announcement published!");
+}
+
+function postOwnerAnnouncement(){
+ if(!isOwner()) return;
+ const text=document.getElementById("ownerAnnouncement").value.trim();
+ if(!text) return toast("Write a message first.");
+ data.announcements.unshift({
+  id:id(),text,creator:currentUser.username,date:Date.now()
+ });
+ document.getElementById("ownerAnnouncement").value="";
+ save();
+ toast("Announcement published!");
+}
+
+function createCountdown(){
+ const title=document.getElementById("countdownTitle").value.trim();
+ const seconds=Number(document.getElementById("countdownSeconds").value);
+ if(!title||!Number.isInteger(seconds)||seconds<1||seconds>86400){
+  return toast("Enter a title and a duration from 1 to 86400 seconds.");
+ }
+ data.countdowns.push({
+  id:id(),title,
+  endsAt:Date.now()+seconds*1000,
+  creator:currentUser.username
+ });
+ document.getElementById("countdownTitle").value="";
+ save();
+ toast("Countdown started!");
+}
+
+function removeItem(type,itemId){
+ const item=data[type].find(x=>x.id===itemId);
+ if(!item) return;
+ if(!isOwner() && item.creator!==currentUser.username){
+  return toast("You cannot remove this item.");
+ }
+ if(!confirm("Delete this item?")) return;
+ data[type]=data[type].filter(x=>x.id!==itemId);
+ save();
+}
+
+function kickAccount(accountId){
+ if(!isOwner()) return;
+ const account=data.accounts.find(a=>a.id===accountId);
+ if(!account||account.role==="owner"){
+  return toast("Owner accounts cannot be kicked.");
+ }
+ if(!confirm("Remove "+account.username+" from this demo?")) return;
+ data.accounts=data.accounts.filter(a=>a.id!==accountId);
+ save();
+ toast("Account removed.");
+}
+
+function resetDemo(){
+ if(!isOwner()) return;
+ if(!confirm("Delete ALL demo data and accounts from this browser?")) return;
+ localStorage.removeItem(KEY);
+ location.reload();
+}
+
+function canManage(item){
+ return isOwner()||item.creator===currentUser.username;
+}
+
+function renderAll(){
+ if(!currentUser) return;
+
+ updateSportSelects();
+
+ document.getElementById("sportCount").textContent=data.sports.length;
+ document.getElementById("gameCount").textContent=data.games.length;
+ document.getElementById("tournamentCount").textContent=data.tournaments.length;
+ document.getElementById("pollCount").textContent=data.polls.length;
+
+ document.getElementById("sportsList").innerHTML=data.sports.map(s=>`
+  <div class="card">
+   <h3>${escapeHTML(s.name)}</h3>
+   <p>${escapeHTML(s.description||"No description.")}</p>
+   <span class="badge">${s.points} point(s) per score</span>
+   <p class="muted">Created by ${escapeHTML(s.creator)}</p>
+   ${canManage(s)?`<button class="btn red small" onclick="removeItem('sports','${s.id}')">Delete</button>`:""}
+  </div>
+ `).join("")||'<p class="muted">No sports yet. Create your first sport!</p>';
+
+ document.getElementById("gamesList").innerHTML=data.games.map(g=>`
+  <div class="card">
+   <h3>${escapeHTML(g.name)} <span class="badge ${g.status==="LIVE"?"live":""}">${g.status}</span></h3>
+   <p class="muted">${escapeHTML(g.sport)} • Hosted by ${escapeHTML(g.creator)}</p>
+   <div class="score">
+    <div class="team">${escapeHTML(g.team1)}<br><strong>${g.score1}</strong></div>
+    <div>VS</div>
+    <div class="team">${escapeHTML(g.team2)}<br><strong>${g.score2}</strong></div>
+   </div>
+   ${g.status==="LIVE"&&canManage(g)?`
+    <button class="btn small" onclick="scoreGame('${g.id}','one',1)">+1 ${escapeHTML(g.team1)}</button>
+    <button class="btn small" onclick="scoreGame('${g.id}','two',1)">+1 ${escapeHTML(g.team2)}</button>
+    <button class="btn gray small" onclick="scoreGame('${g.id}','one',-1)">-1 ${escapeHTML(g.team1)}</button>
+    <button class="btn gray small" onclick="scoreGame('${g.id}','two',-1)">-1 ${escapeHTML(g.team2)}</button>
+    <button class="btn green small" onclick="finishGame('${g.id}')">Finish Game</button>
+   `:""}
+   ${canManage(g)?`<button class="btn red small" onclick="removeItem('games','${g.id}')">Delete</button>`:""}
+  </div>
+ `).join("")||'<p class="muted">No games yet. Host your first live game!</p>';
+
+ document.getElementById("tournamentsList").innerHTML=data.tournaments.map(t=>`
+  <div class="card">
+   <h3>🏆 ${escapeHTML(t.name)}</h3>
+   <p>${escapeHTML(t.sport)} • ${t.teams.length} teams</p>
+   <span class="badge">${t.status}</span>
+   <h3>Teams</h3>
+   <ol>${t.teams.map(team=>`<li>${escapeHTML(team)}</li>`).join("")}</ol>
+   <p class="muted">Hosted by ${escapeHTML(t.creator)}</p>
+   ${canManage(t)?`<button class="btn red small" onclick="removeItem('tournaments','${t.id}')">Delete</button>`:""}
+  </div>
+ `).join("")||'<p class="muted">No tournaments yet.</p>';
+
+ document.getElementById("pollsList").innerHTML=data.polls.map(p=>{
+  const total=Object.values(p.votes).reduce((a,b)=>a+b,0);
+  const voted=p.voters.includes(currentUser.id);
+  return `<div class="card">
+   <h3>${escapeHTML(p.question)}</h3>
+   <p class="muted">${total} votes</p>
+   ${p.options.map((option,i)=>{
+    const count=p.votes[i]||0;
+    const percent=total?Math.round(count/total*100):0;
+    return `<div style="margin:12px 0">
+     <div>${escapeHTML(option)} — ${count} votes (${percent}%)</div>
+     <div style="height:7px;background:#30415c;border-radius:9px;margin:6px 0">
+      <div style="height:7px;width:${percent}%;background:#4387ff;border-radius:9px"></div>
+     </div>
+     ${!voted?`<button class="btn small" onclick="vote('${p.id}',${i})">Vote</button>`:""}
+    </div>`;
+   }).join("")}
+   ${canManage(p)?`<button class="btn red small" onclick="removeItem('polls','${p.id}')">Delete Poll</button>`:""}
+  </div>`;
+ }).join("")||'<p class="muted">No polls yet.</p>';
+
+ const announcementHTML=data.announcements.map(a=>`
+  <div class="card">
+   <p>${escapeHTML(a.text)}</p>
+   <small class="muted">Posted by ${escapeHTML(a.creator)} • ${new Date(a.date).toLocaleString()}</small>
+   ${isOwner()?`<br><button class="btn red small" onclick="removeItem('announcements','${a.id}')">Delete</button>`:""}
+  </div>
+ `).join("")||'<p class="muted">No announcements yet.</p>';
+
+ document.getElementById("announcementsList").innerHTML=announcementHTML;
+ document.getElementById("homeAnnouncements").innerHTML=announcementHTML;
+ document.getElementById("homeGames").innerHTML=data.games.filter(g=>g.status==="LIVE").map(g=>`
+  <div class="card">
+   <span class="badge live">LIVE</span>
+   <h3>${escapeHTML(g.name)}</h3>
+   ${escapeHTML(g.team1)} ${g.score1} - ${g.score2} ${escapeHTML(g.team2)}
+  </div>
+ `).join("")||'<p class="muted">No live games right now.</p>';
+
+ document.getElementById("countdownsList").innerHTML=data.countdowns.map(c=>`
+  <div class="card">
+   <h3>${escapeHTML(c.title)}</h3>
+   <strong class="timer" data-end="${c.endsAt}">Loading...</strong>
+   ${canManage(c)?`<button class="btn red small" onclick="removeItem('countdowns','${c.id}')">Delete</button>`:""}
+  </div>
+ `).join("")||'<p class="muted">No active countdowns.</p>';
+
+ if(isOwner()){
+  document.getElementById("accountCount").textContent=data.accounts.length;
+  document.getElementById("ownerSports").textContent=data.sports.length;
+  document.getElementById("ownerGames").textContent=data.games.length;
+  document.getElementById("accountsList").innerHTML=data.accounts.map(a=>`
+   <div class="card">
+    <strong>${escapeHTML(a.username)}</strong>
+    <span class="badge">${a.role}</span>
+    ${a.role!=="owner"?`<button class="btn red small" onclick="kickAccount('${a.id}')">Kick</button>`:""}
+   </div>
+  `).join("")||"No accounts.";
+ }
+ updateTimers();
+}
+
+function updateTimers(){
+ document.querySelectorAll(".timer").forEach(el=>{
+  const remaining=Math.max(0,Math.ceil((Number(el.dataset.end)-Date.now())/1000));
+  const minutes=Math.floor(remaining/60);
+  const seconds=remaining%60;
+  el.textContent=remaining===0?"TIME IS UP!":
+   `${minutes}:${String(seconds).padStart(2,"0")}`;
+ });
+}
+
+setInterval(updateTimers,500);
+</script>
+</body>
+</html>
